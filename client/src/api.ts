@@ -56,7 +56,7 @@ export interface LyricsResult {
 export const api = {
   /** Redirect the browser to Spotify's authorize endpoint. */
   login() {
-    window.location.href = '/api/auth/login';
+    window.location.href = `${API_BASE}/api/auth/login`;
   },
 
   /** Resolve the current user from the signed session cookie. */
