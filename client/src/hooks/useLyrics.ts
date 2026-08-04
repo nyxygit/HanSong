@@ -26,6 +26,7 @@ export function useLyrics(): LyricsState {
   const { status, seek } = usePlayer();
   const track = status.currentTrack;
   const position = status.position;
+  const spotifyId = useAuthStore((s) => s.spotifyId);
 
   const [lines, setLines] = useState<LyricLine[]>([]);
   const [synced, setSynced] = useState(true);
@@ -33,9 +34,8 @@ export function useLyrics(): LyricsState {
   const [error, setError] = useState<string | null>(null);
   const trackIdRef = useRef<string | null>(null);
 
-  // Fetch lyrics whenever the current track changes.
+  // Fetch lyrics whenever the current track or auth identity changes.
   useEffect(() => {
-    const spotifyId = useAuthStore.getState().spotifyId;
     const trackId = track?.id ?? null;
 
     if (!trackId || !spotifyId) {
@@ -74,7 +74,7 @@ export function useLyrics(): LyricsState {
     return () => {
       cancelled = true;
     };
-  }, [track?.id]);
+  }, [track?.id, spotifyId]);
 
   // Compute the active line index from the current playback position.
   const activeIndex = useMemo(() => {
