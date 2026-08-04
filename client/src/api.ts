@@ -1,7 +1,14 @@
 /**
  * Thin API client for the HanSong backend.
- * All requests go through the Vite dev proxy (/api -> localhost:4000).
+ * In development, requests go through the Vite dev proxy (/api -> localhost:4000).
+ * In production, set VITE_API_URL to the deployed backend's base URL
+ * (e.g. https://hansong-api.onrender.com). When unset, requests use the
+ * same origin (useful when the backend serves the client or is proxied).
  */
+
+// Base URL for the backend. Trailing slash is stripped.
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)
+  ?.replace(/\/+$/, '') ?? '';
 
 export interface UserProfile {
   id: string;
@@ -12,7 +19,7 @@ export interface UserProfile {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}/api${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...init,
   });
