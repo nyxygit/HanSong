@@ -16,7 +16,7 @@ async function main() {
 
   app.use(
     cors({
-      origin: config.clientUrl,
+      origin: config.corsOrigin,
       credentials: true,
     })
   );

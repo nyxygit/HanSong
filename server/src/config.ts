@@ -7,6 +7,19 @@ import 'dotenv/config';
 export const config = {
   port: Number(process.env.PORT ?? 4000),
   clientUrl: process.env.CLIENT_URL ?? 'http://127.0.0.1:5173',
+  // CORS compares against the origin (scheme + host), not the full path.
+  // Derive it from CLIENT_URL so it works whether CLIENT_URL includes a path
+  // (e.g. https://nyxygit.github.io/HanSong) or not.
+  corsOrigin:
+    process.env.CORS_ORIGIN ??
+    (() => {
+      try {
+        const u = new URL(process.env.CLIENT_URL ?? 'http://127.0.0.1:5173');
+        return u.origin;
+      } catch {
+        return process.env.CLIENT_URL ?? 'http://127.0.0.1:5173';
+      }
+    })(),
   spotify: {
     clientId: process.env.SPOTIFY_CLIENT_ID ?? '',
     clientSecret: process.env.SPOTIFY_CLIENT_SECRET ?? '',
