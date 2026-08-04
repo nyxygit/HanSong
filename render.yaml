@@ -42,6 +42,9 @@ services:
     name: hansong-redis
     plan: free
     maxmemoryPolicy: noeviction
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: Allow all (public API access)
 
 databases:
   - name: hansong-db
