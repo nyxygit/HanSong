@@ -37,12 +37,13 @@ services:
           name: hansong-redis
           property: connectionString
 
+  # ---- Redis cache ----
+  - type: redis
+    name: hansong-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+
 databases:
   - name: hansong-db
     plan: free
     databaseName: hansong
-
-redis:
-  - name: hansong-redis
-    plan: free
-    maxmemoryPolicy: noeviction
