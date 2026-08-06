@@ -119,4 +119,12 @@ export const api = {
       `/songs/${encodeURIComponent(spotifyTrackId)}/lyrics?spotifyId=${encodeURIComponent(spotifyId)}`
     );
   },
+
+  /** Translate an array of Chinese words to English (for word breakdown). */
+  translateWords(words: string[]) {
+    return request<{ translations: string[] }>('/songs/translate/words', {
+      method: 'POST',
+      body: JSON.stringify({ words }),
+    });
+  },
 };

@@ -3,16 +3,30 @@ import { api, type LyricLine, type LyricsResult } from '../api';
 import { useAuthStore } from '../store/authStore';
 import { usePlayer } from './usePlayer';
 import { convertToSimplified } from '../utils/opencc';
+import { toPinyinSegments, type PinyinSegment } from '../utils/pinyin';
+
+export interface AnnotatedLine extends LyricLine {
+  /** Per-character pinyin segments for the line's text. */
+  pinyin: PinyinSegment[];
+}
 
 export interface LyricsState {
-  /** Normalized lyric lines (Traditional -> Simplified applied). */
-  lines: LyricLine[];
+  /** Normalized lyric lines (Traditional -> Simplified applied) + pinyin. */
+  lines: AnnotatedLine[];
   /** true if lines carry timestamps (synced), false for plain-text fallback. */
   synced: boolean;
   loading: boolean;
   error: string | null;
   /** Index of the currently active line, or -1 when none. */
   activeIndex: number;
+  /** Whether pinyin annotations are shown. */
+  showPinyin: boolean;
+  /** Whether English translations are shown. */
+  showTranslation: boolean;
+  /** Toggle pinyin annotations. */
+  togglePinyin: () => void;
+  /** Toggle English translations. */
+  toggleTranslation: () => void;
   /** Seek the player to a given position (ms). */
   seek: (positionMs: number) => void;
 }
@@ -28,10 +42,12 @@ export function useLyrics(): LyricsState {
   const position = status.position;
   const spotifyId = useAuthStore((s) => s.spotifyId);
 
-  const [lines, setLines] = useState<LyricLine[]>([]);
+  const [lines, setLines] = useState<AnnotatedLine[]>([]);
   const [synced, setSynced] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPinyin, setShowPinyin] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(true);
   const trackIdRef = useRef<string | null>(null);
 
   // Fetch lyrics whenever the current track or auth identity changes.
@@ -58,7 +74,13 @@ export function useLyrics(): LyricsState {
       .getLyrics(trackId, spotifyId)
       .then((result: LyricsResult) => {
         if (cancelled) return;
-        setLines(convertToSimplified(result.lines));
+        const simplified = convertToSimplified(result.lines);
+        setLines(
+          simplified.map((line) => ({
+            ...line,
+            pinyin: toPinyinSegments(line.text),
+          }))
+        );
         setSynced(result.synced);
       })
       .catch((err) => {
@@ -91,5 +113,19 @@ export function useLyrics(): LyricsState {
     return idx;
   }, [lines, synced, position]);
 
-  return { lines, synced, loading, error, activeIndex, seek };
+  const togglePinyin = () => setShowPinyin((v) => !v);
+  const toggleTranslation = () => setShowTranslation((v) => !v);
+
+  return {
+    lines,
+    synced,
+    loading,
+    error,
+    activeIndex,
+    showPinyin,
+    showTranslation,
+    togglePinyin,
+    toggleTranslation,
+    seek,
+  };
 }

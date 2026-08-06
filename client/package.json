@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "opencc-js": "^1.4.1",
+    "pinyin-pro": "^3.28.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "segmentit": "^2.0.3",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

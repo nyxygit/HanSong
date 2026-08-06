@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { getLyrics } from '../services/lyrics.js';
+import { translateToEnglish } from '../services/translation.js';
 import {
   getTrack,
   nextTrack,
@@ -21,6 +22,28 @@ async function getAccessToken(spotifyId: string): Promise<string | null> {
   );
   return result.rows[0]?.access_token ?? null;
 }
+
+/**
+ * POST /api/songs/translate/words
+ * Translates an array of Chinese words to English (for the per-line word
+ * breakdown view). Body: { words: string[] }
+ */
+songsRouter.post('/translate/words', async (req, res) => {
+  const { words } = req.body as { words?: string[] };
+  if (!Array.isArray(words)) {
+    return res.status(400).json({ error: 'words array is required' });
+  }
+  try {
+    const translations: string[] = [];
+    for (const word of words) {
+      translations.push(await translateToEnglish(word));
+    }
+    res.json({ translations });
+  } catch (err) {
+    console.error('[songs/translate/words] error:', err);
+    res.status(500).json({ error: 'Failed to translate words' });
+  }
+});
 
 /**
  * GET /api/songs/:spotifyTrackId/lyrics
